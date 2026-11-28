@@ -80,6 +80,7 @@ public class SistemaDeCadastro {
 
                                 case 5:
                                     matrizClientes = apagarCliente(scanner, matrizClientes);
+                                    matrizContatos = removerContatosSemCliente(matrizContatos, matrizClientes);
                                     break;
 
                                 case 6:
@@ -524,9 +525,115 @@ public class SistemaDeCadastro {
         System.out.println("\nCliente alterado com sucesso!");
     }
 
+    /**
+     * Apaga um cliente
+     * Lista os clientes, pergunta qual apagar, mostra o cliente encontrado,
+     * pede a confirmação (S/N) e recria a matriz sem a linha dele.
+     * Devolve a matriz nova (com uma linha a menos)
+     */
     private static String[][] apagarCliente(Scanner scanner, String[][] matrizClientes) {
-        System.out.println("(apagarCliente - em construção)");
-        return matrizClientes;
+        System.out.println("\n========== APAGAR CLIENTE ==========");
+
+        // 1) Mostra todos os clientes para a pessoa escolher
+        listarClientesTabela(matrizClientes);
+
+        // Se não há clientes, não tem o que apagar
+        if (matrizClientes.length == 0) {
+            return matrizClientes;
+        }
+
+        // 2) Pergunta o código e procura o cliente
+        System.out.print("\nQual cliente deseja apagar => ");
+        String codigo = scanner.nextLine();
+
+        int posicao = buscarClientePorCodigo(matrizClientes, codigo);
+
+        if (posicao == -1) {
+            System.out.println("Cliente não encontrado.");
+            return matrizClientes;
+        }
+
+        // 3) Mostra só o cliente encontrado, em tabela
+        System.out.println("\nCliente encontrado:");
+        System.out.println("Código | Nome | CPF/CNPJ | Nascimento | Sexo | Cidade | Estado | Status");
+        System.out.println("--------------------------------------------------------------------------------------------");
+
+        for (int j = 0; j < 8; j++) {
+            System.out.print(matrizClientes[posicao][j]);
+
+            if (j < 7) {
+                System.out.print(" | ");
+            }
+        }
+
+        System.out.println();
+
+        // 4) Pede a confirmação: só continua se a resposta começar com S
+        System.out.print("\nConfirma exclusão? (S/N) ");
+        String resposta = scanner.nextLine().toUpperCase();
+
+        if (resposta.length() == 0 || resposta.charAt(0) != 'S') {
+            System.out.println("Exclusão cancelada.");
+            return matrizClientes;
+        }
+
+        // 5) Cria uma matriz com uma linha a menos e copia todas as linhas, menos a apagada
+        String[][] novaMatriz = new String[matrizClientes.length - 1][8];
+        int novaLinha = 0;
+
+        for (int i = 0; i < matrizClientes.length; i++) {
+            if (i != posicao) {
+                for (int j = 0; j < 8; j++) {
+                    novaMatriz[novaLinha][j] = matrizClientes[i][j];
+                }
+                novaLinha++;
+            }
+        }
+
+        // 6) Confirma e devolve a matriz nova
+        System.out.println("\nCliente apagado com sucesso!");
+
+        return novaMatriz;
+    }
+
+    /**
+     * Remove os contatos sem cliente
+     * Chamada depois de apagar um cliente: tira da matriz de contatos todo contato
+     * cujo código de cliente não existe mais na matriz de clientes.
+     * Devolve a matriz de contatos nova (ou a mesma, se nenhum contato precisou sair)
+     */
+    private static String[][] removerContatosSemCliente(String[][] matrizContatos, String[][] matrizClientes) {
+
+        // 1) Conta quantos contatos continuam tendo cliente
+        int manter = 0;
+        for (int i = 0; i < matrizContatos.length; i++) {
+            if (buscarClientePorCodigo(matrizClientes, matrizContatos[i][1]) != -1) {
+                manter++;
+            }
+        }
+
+        // 2) Se nenhum contato precisa sair, devolve a mesma matriz
+        if (manter == matrizContatos.length) {
+            return matrizContatos;
+        }
+
+        // 3) Cria a matriz menor e copia só os contatos que continuam tendo cliente
+        String[][] novaMatriz = new String[manter][5];
+        int novaLinha = 0;
+
+        for (int i = 0; i < matrizContatos.length; i++) {
+            if (buscarClientePorCodigo(matrizClientes, matrizContatos[i][1]) != -1) {
+                for (int j = 0; j < 5; j++) {
+                    novaMatriz[novaLinha][j] = matrizContatos[i][j];
+                }
+                novaLinha++;
+            }
+        }
+
+        // 4) Avisa quantos contatos foram removidos
+        System.out.println((matrizContatos.length - manter) + " contato(s) do cliente apagado também foram removidos.");
+
+        return novaMatriz;
     }
 
     private static void ordenarClientesPorNome(String[][] matrizClientes) {
