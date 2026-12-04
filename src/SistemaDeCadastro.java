@@ -100,9 +100,45 @@ public class SistemaDeCadastro {
                         break;
                     }
 
-                    case 2:
-                        System.out.println("\n(Gerenciar contatos - em construção)");
+                    case 2: {
+                        int opcaoContato = -1;
+
+                        while (opcaoContato != 0) {
+                            opcaoContato = menuContatos(scanner);
+
+                            switch (opcaoContato) {
+                                case 1:
+                                    matrizContatos = incluirContato(scanner, matrizClientes, matrizContatos);
+                                    break;
+
+                                case 2:
+                                    listarContatosTabela(matrizContatos, matrizClientes);
+                                    break;
+
+                                case 3:
+                                    listarContatosPorCliente(scanner, matrizContatos, matrizClientes);
+                                    break;
+
+                                case 4:
+                                    alterarContato(scanner, matrizContatos, matrizClientes);
+                                    break;
+
+                                case 5:
+                                    matrizContatos = apagarContato(scanner, matrizContatos, matrizClientes);
+                                    break;
+
+                                case 0:
+                                    break; // volta ao menu principal
+
+                                case -1:
+                                    break; // entrada inválida, a mensagem já foi mostrada
+
+                                default:
+                                    System.out.println("\nOpção inválida! Tente novamente.");
+                            }
+                        }
                         break;
+                    }
 
                     case 3:
                         System.out.println("\n(Relatórios - em construção)");
@@ -137,6 +173,29 @@ public class SistemaDeCadastro {
         System.out.println("4 - Alterar cliente");
         System.out.println("5 - Apagar cliente");
         System.out.println("6 - Ordenar por nome");
+        System.out.println("0 - Voltar");
+        System.out.println("========================================");
+        System.out.print("Escolha uma opção: ");
+
+        try {
+            return Integer.parseInt(scanner.nextLine());
+        } catch (NumberFormatException e) {
+            System.out.println("\nEntrada inválida! Digite apenas números.");
+            return -1;
+        }
+    }
+
+    /**
+     * Menu de Contatos
+     * Mostra as opções e devolve o número digitado (-1 se for inválido)
+     */
+    private static int menuContatos(Scanner scanner) {
+        System.out.println("\n========== GERENCIAR CONTATOS ==========");
+        System.out.println("1 - Incluir contato");
+        System.out.println("2 - Listar contatos (todos os clientes)");
+        System.out.println("3 - Listar contatos de um cliente");
+        System.out.println("4 - Alterar contato");
+        System.out.println("5 - Apagar contato");
         System.out.println("0 - Voltar");
         System.out.println("========================================");
         System.out.print("Escolha uma opção: ");
@@ -638,6 +697,62 @@ public class SistemaDeCadastro {
 
     private static void ordenarClientesPorNome(String[][] matrizClientes) {
         System.out.println("(ordenarClientesPorNome - em construção)");
+    }
+
+    // ========== FUNÇÕES DE CONTATOS ==========
+
+    private static String[][] incluirContato(Scanner scanner, String[][] matrizClientes, String[][] matrizContatos) {
+        System.out.println("(incluirContato - em construção)");
+        return matrizContatos;
+    }
+
+    /**
+     * Lista todos os contatos em formato de tabela
+     * Mostra também o nome do cliente (JOIN manual: busca o nome na matriz de clientes)
+     */
+    private static void listarContatosTabela(String[][] matrizContatos, String[][] matrizClientes) {
+        System.out.println("\nCodCont | CodCli | Nome Cliente | Tipo | Valor | Status");
+        System.out.println("----------------------------------------------------------------------------");
+
+        // Se não há contatos, avisa e sai da função
+        if (matrizContatos.length == 0) {
+            System.out.println("Nenhum contato cadastrado.");
+            return;
+        }
+
+        // Uma volta para cada contato (linha da matriz de contatos)
+        for (int i = 0; i < matrizContatos.length; i++) {
+
+            // Procura o cliente dono do contato (código do cliente está na coluna 1)
+            int posicaoCliente = buscarClientePorCodigo(matrizClientes, matrizContatos[i][1]);
+
+            // O nome do cliente está na coluna 1 da matriz de clientes
+            String nomeCliente = "(cliente não encontrado)";
+            if (posicaoCliente != -1) {
+                nomeCliente = matrizClientes[posicaoCliente][1];
+            }
+
+            // Imprime na ordem da tabela, com o nome do cliente no meio
+            System.out.println(matrizContatos[i][0] + " | "
+                    + matrizContatos[i][1] + " | "
+                    + nomeCliente + " | "
+                    + matrizContatos[i][2] + " | "
+                    + matrizContatos[i][3] + " | "
+                    + matrizContatos[i][4]);
+        }
+    }
+
+    private static void listarContatosPorCliente(Scanner scanner, String[][] matrizContatos, String[][] matrizClientes) {
+        System.out.println("(listarContatosPorCliente - em construção)");
+    }
+
+    private static void alterarContato(Scanner scanner, String[][] matrizContatos, String[][] matrizClientes) {
+        System.out.println("(alterarContato - em construção)");
+    }
+
+    private static String[][] apagarContato(Scanner scanner, String[][] matrizContatos, String[][] matrizClientes) {
+        System.out.println("(apagarContato - em construção)");
+        return matrizContatos;
     }
 
     // ========== FUNÇÕES AUXILIARES ==========
