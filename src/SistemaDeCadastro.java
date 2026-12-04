@@ -701,8 +701,64 @@ public class SistemaDeCadastro {
 
     // ========== FUNÇÕES DE CONTATOS ==========
 
+    /**
+     * Inclui um novo contato
+     * Só inclui se o cliente existir. O código do contato é gerado automaticamente:
+     * maior código da matriz de contatos + 1. O status do contato é sempre ATIVO.
+     * Devolve a matriz de contatos com o contato novo
+     */
     private static String[][] incluirContato(Scanner scanner, String[][] matrizClientes, String[][] matrizContatos) {
-        System.out.println("(incluirContato - em construção)");
+        System.out.println("\n========== INCLUIR CONTATO ==========");
+
+        // 1) Pede o código do cliente e procura na matriz de clientes
+        System.out.print("Digite o código do cliente: ");
+        String codigoCliente = scanner.nextLine();
+
+        int posicaoCliente = buscarClientePorCodigo(matrizClientes, codigoCliente);
+
+        // O contato só pode ser incluído se o cliente existir
+        if (posicaoCliente == -1) {
+            System.out.println("Cliente não encontrado.");
+            return matrizContatos;
+        }
+
+        // 2) Mostra o nome do cliente encontrado (coluna 1 da matriz de clientes)
+        System.out.println("Cliente encontrado: " + matrizClientes[posicaoCliente][1]);
+
+        // 3) Mostra os tipos sugeridos e pede o tipo e o valor do contato
+        System.out.println("\nTipos sugeridos: Telefone, WhatsApp, Email, Instagram, Site, LinkedIn, Outro");
+
+        System.out.print("Digite o tipo do contato: ");
+        String tipo = scanner.nextLine();
+
+        System.out.print("Digite o valor do contato: ");
+        String valor = scanner.nextLine();
+
+        // 4) Acha o maior código de contato que já existe na coluna 0
+        int maior = 0;
+        for (int i = 0; i < matrizContatos.length; i++) {
+            int codigoAtual = Integer.parseInt(matrizContatos[i][0]);
+            if (codigoAtual > maior) {
+                maior = codigoAtual;
+            }
+        }
+
+        // 5) O código do novo contato é o maior + 1
+        int novoCodigo = maior + 1;
+
+        // 6) Ganha uma linha nova na matriz e preenche a última linha
+        matrizContatos = aumentarMatrizContatos(matrizContatos);
+        int indice = matrizContatos.length - 1;
+
+        matrizContatos[indice][0] = String.valueOf(novoCodigo);
+        matrizContatos[indice][1] = matrizClientes[posicaoCliente][0];
+        matrizContatos[indice][2] = tipo;
+        matrizContatos[indice][3] = valor;
+        matrizContatos[indice][4] = "ATIVO";
+
+        // 7) Confirma e devolve a matriz nova
+        System.out.println("\nContato incluído com sucesso! Código: " + novoCodigo);
+
         return matrizContatos;
     }
 
@@ -742,8 +798,57 @@ public class SistemaDeCadastro {
         }
     }
 
+    /**
+     * Lista os contatos de um cliente
+     * Mostra todos os contatos, pergunta qual cliente e lista só os contatos dele
+     */
     private static void listarContatosPorCliente(Scanner scanner, String[][] matrizContatos, String[][] matrizClientes) {
-        System.out.println("(listarContatosPorCliente - em construção)");
+        System.out.println("\n========== LISTAR CONTATOS DE UM CLIENTE ==========");
+
+        // 1) Mostra todos os contatos para a pessoa escolher o cliente
+        listarContatosTabela(matrizContatos, matrizClientes);
+
+        // Se não há contatos, não tem o que escolher
+        if (matrizContatos.length == 0) {
+            return;
+        }
+
+        // 2) Pergunta o código do cliente e procura na matriz de clientes
+        System.out.print("\nSelecione o cliente que quer listar os contatos => ");
+        String codigo = scanner.nextLine();
+
+        int posicaoCliente = buscarClientePorCodigo(matrizClientes, codigo);
+
+        if (posicaoCliente == -1) {
+            System.out.println("Cliente não encontrado.");
+            return;
+        }
+
+        // 3) Mostra o cabeçalho da tabela
+        System.out.println("\nCodCont | CodCli | Nome Cliente | Tipo | Valor | Status");
+        System.out.println("----------------------------------------------------------------------------");
+
+        // 4) Percorre os contatos e mostra só os que são desse cliente
+        int encontrados = 0;
+
+        for (int i = 0; i < matrizContatos.length; i++) {
+
+            // O contato é do cliente escolhido se a busca devolve a mesma posição
+            if (buscarClientePorCodigo(matrizClientes, matrizContatos[i][1]) == posicaoCliente) {
+                System.out.println(matrizContatos[i][0] + " | "
+                        + matrizContatos[i][1] + " | "
+                        + matrizClientes[posicaoCliente][1] + " | "
+                        + matrizContatos[i][2] + " | "
+                        + matrizContatos[i][3] + " | "
+                        + matrizContatos[i][4]);
+                encontrados++;
+            }
+        }
+
+        // 5) Se nenhum contato foi mostrado, avisa
+        if (encontrados == 0) {
+            System.out.println("Nenhum contato encontrado para este cliente.");
+        }
     }
 
     private static void alterarContato(Scanner scanner, String[][] matrizContatos, String[][] matrizClientes) {
