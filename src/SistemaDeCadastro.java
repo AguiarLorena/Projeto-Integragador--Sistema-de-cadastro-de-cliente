@@ -945,14 +945,114 @@ public class SistemaDeCadastro {
         System.out.println("\nContato alterado com sucesso!");
     }
 
+    /**
+     * Apaga um contato
+     * Lista os contatos, pergunta qual apagar, mostra o contato encontrado,
+     * pede a confirmação (S/N) e recria a matriz de contatos sem a linha dele.
+     * Devolve a matriz nova (com uma linha a menos)
+     */
     private static String[][] apagarContato(Scanner scanner, String[][] matrizContatos, String[][] matrizClientes) {
-        System.out.println("(apagarContato - em construção)");
-        return matrizContatos;
+        System.out.println("\n========== APAGAR CONTATO ==========");
+
+        // 1) Mostra todos os contatos para a pessoa escolher
+        listarContatosTabela(matrizContatos, matrizClientes);
+
+        // Se não há contatos, não tem o que apagar
+        if (matrizContatos.length == 0) {
+            return matrizContatos;
+        }
+
+        // 2) Pergunta o código e procura o contato
+        System.out.print("\nQual contato deseja apagar => ");
+        String codigo = scanner.nextLine();
+
+        int posicao = buscarContatoPorCodigo(matrizContatos, codigo);
+
+        if (posicao == -1) {
+            System.out.println("Contato não encontrado.");
+            return matrizContatos;
+        }
+
+        // 3) Mostra só o contato encontrado, em tabela
+        System.out.println("\nContato encontrado:");
+        System.out.println("CodCont | CodCli | Tipo | Valor | Status");
+        System.out.println("--------------------------------------------------------");
+
+        for (int j = 0; j < 5; j++) {
+            System.out.print(matrizContatos[posicao][j]);
+
+            if (j < 4) {
+                System.out.print(" | ");
+            }
+        }
+
+        System.out.println();
+
+        // 4) Pede a confirmação: só continua se a resposta começar com S
+        System.out.print("\nConfirma exclusão? (S/N) ");
+        String resposta = scanner.nextLine().toUpperCase();
+
+        if (resposta.length() == 0 || resposta.charAt(0) != 'S') {
+            System.out.println("Exclusão cancelada.");
+            return matrizContatos;
+        }
+
+        // 5) Cria uma matriz com uma linha a menos e copia todas as linhas, menos a apagada
+        String[][] novaMatriz = new String[matrizContatos.length - 1][5];
+        int novaLinha = 0;
+
+        for (int i = 0; i < matrizContatos.length; i++) {
+            if (i != posicao) {
+                for (int j = 0; j < 5; j++) {
+                    novaMatriz[novaLinha][j] = matrizContatos[i][j];
+                }
+                novaLinha++;
+            }
+        }
+
+        // 6) Confirma e devolve a matriz nova
+        System.out.println("\nContato apagado com sucesso!");
+
+        return novaMatriz;
     }
 
     // ========== FUNÇÕES AUXILIARES ==========
 
+    /**
+     * Compara dois nomes letra por letra, sem diferenciar maiúsculas de minúsculas
+     * Devolve -1 se nome1 vem antes de nome2, 1 se vem depois e 0 se são iguais
+     */
     private static int compararNomeCharPorChar(String nome1, String nome2) {
+
+        // 1) Passa os dois nomes para maiúsculas, para "ana" e "Ana" serem iguais
+        String a = nome1.toUpperCase();
+        String b = nome2.toUpperCase();
+
+        // 2) Compara letra por letra, até acabar o menor dos dois nomes
+        for (int i = 0; i < a.length() && i < b.length(); i++) {
+            char letraA = a.charAt(i);
+            char letraB = b.charAt(i);
+
+            // Na primeira letra diferente já dá para decidir
+            if (letraA < letraB) {
+                return -1; // nome1 vem antes
+            }
+
+            if (letraA > letraB) {
+                return 1; // nome1 vem depois
+            }
+        }
+
+        // 3) Todas as letras em comum são iguais: o nome mais curto vem primeiro
+        if (a.length() < b.length()) {
+            return -1;
+        }
+
+        if (a.length() > b.length()) {
+            return 1;
+        }
+
+        // 4) Mesmo tamanho e mesmas letras: são iguais
         return 0;
     }
 
