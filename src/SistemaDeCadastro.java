@@ -851,8 +851,98 @@ public class SistemaDeCadastro {
         }
     }
 
+    /**
+     * Procura um contato pelo código
+     * Devolve a posição (linha) do contato na matriz, ou -1 se não achar
+     */
+    private static int buscarContatoPorCodigo(String[][] matrizContatos, String codigo) {
+        int codigoBuscado;
+
+        // Converte o texto digitado para número; se não for número, não achou
+        try {
+            codigoBuscado = Integer.parseInt(codigo.trim());
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+
+        // Percorre as linhas comparando o código de cada contato (coluna 0)
+        for (int i = 0; i < matrizContatos.length; i++) {
+            if (Integer.parseInt(matrizContatos[i][0]) == codigoBuscado) {
+                return i; // achou: devolve a posição e encerra a função
+            }
+        }
+
+        // Terminou o for sem achar
+        return -1;
+    }
+
+    /**
+     * Altera um contato
+     * Lista os contatos, pergunta qual alterar, mostra o contato encontrado,
+     * pede a confirmação (S/N) e grava o novo tipo e o novo valor na linha dele.
+     * O status continua ATIVO e os códigos não mudam.
+     * Não devolve matriz: só muda valores de uma linha, não o tamanho.
+     */
     private static void alterarContato(Scanner scanner, String[][] matrizContatos, String[][] matrizClientes) {
-        System.out.println("(alterarContato - em construção)");
+        System.out.println("\n========== ALTERAR CONTATO ==========");
+
+        // 1) Mostra todos os contatos para a pessoa escolher
+        listarContatosTabela(matrizContatos, matrizClientes);
+
+        // Se não há contatos, não tem o que alterar
+        if (matrizContatos.length == 0) {
+            return;
+        }
+
+        // 2) Pergunta o código e procura o contato
+        System.out.print("\nQual contato deseja alterar => ");
+        String codigo = scanner.nextLine();
+
+        int posicao = buscarContatoPorCodigo(matrizContatos, codigo);
+
+        if (posicao == -1) {
+            System.out.println("Contato não encontrado.");
+            return;
+        }
+
+        // 3) Mostra só o contato encontrado, em tabela
+        System.out.println("\nContato encontrado:");
+        System.out.println("CodCont | CodCli | Tipo | Valor | Status");
+        System.out.println("--------------------------------------------------------");
+
+        for (int j = 0; j < 5; j++) {
+            System.out.print(matrizContatos[posicao][j]);
+
+            if (j < 4) {
+                System.out.print(" | ");
+            }
+        }
+
+        System.out.println();
+
+        // 4) Pede a confirmação: só continua se a resposta começar com S
+        System.out.print("\nDeseja alterar este contato? (S/N) ");
+        String resposta = scanner.nextLine().toUpperCase();
+
+        if (resposta.length() == 0 || resposta.charAt(0) != 'S') {
+            System.out.println("Alteração cancelada.");
+            return;
+        }
+
+        // 5) Pede o novo tipo e o novo valor (códigos e status não mudam)
+        System.out.println("\nDigite os novos dados:");
+
+        System.out.print("Tipo: ");
+        String tipo = scanner.nextLine();
+
+        System.out.print("Valor: ");
+        String valor = scanner.nextLine();
+
+        // 6) Grava o novo tipo (coluna 2) e o novo valor (coluna 3) na linha do contato
+        matrizContatos[posicao][2] = tipo;
+        matrizContatos[posicao][3] = valor;
+
+        System.out.println("\nContato alterado com sucesso!");
     }
 
     private static String[][] apagarContato(Scanner scanner, String[][] matrizContatos, String[][] matrizClientes) {
