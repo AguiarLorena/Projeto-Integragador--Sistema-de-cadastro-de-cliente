@@ -22,9 +22,6 @@ public class SistemaDeCadastro {
         String[][] matrizClientes = carregarClientesCSV(); // TEMPORÁRIO: só para teste
         String[][] matrizContatos = carregarContatosCSV(); // TEMPORÁRIO: só para teste
 
-        // TESTE TEMPORÁRIO da ordenação: embaralha a primeira e a última linha (apagar depois)
-        trocarLinhas(matrizClientes, 0, 19);
-
         System.out.println("================================================");
         System.out.println(" SISTEMA DE CADASTRO DE CLIENTES e CONTATOS ");
         System.out.println("========================================");
@@ -143,9 +140,33 @@ public class SistemaDeCadastro {
                         break;
                     }
 
-                    case 3:
-                        System.out.println("\n(Relatórios - em construção)");
+                    case 3: {
+                        int opcaoRelatorio = -1;
+
+                        while (opcaoRelatorio != 0) {
+                            opcaoRelatorio = menuRelatorios(scanner);
+
+                            switch (opcaoRelatorio) {
+                                case 1:
+                                    relatorioClientesTotalContatos(matrizClientes, matrizContatos);
+                                    break;
+
+                                case 2:
+                                    relatorioSumarizacao(matrizClientes, matrizContatos);
+                                    break;
+
+                                case 0:
+                                    break; // volta ao menu principal
+
+                                case -1:
+                                    break; // entrada inválida, a mensagem já foi mostrada
+
+                                default:
+                                    System.out.println("\nOpção inválida! Tente novamente.");
+                            }
+                        }
                         break;
+                    }
 
                     case 0:
                         System.out.println("\nEncerrando sistema...");
@@ -201,6 +222,26 @@ public class SistemaDeCadastro {
         System.out.println("5 - Apagar contato");
         System.out.println("0 - Voltar");
         System.out.println("========================================");
+        System.out.print("Escolha uma opção: ");
+
+        try {
+            return Integer.parseInt(scanner.nextLine());
+        } catch (NumberFormatException e) {
+            System.out.println("\nEntrada inválida! Digite apenas números.");
+            return -1;
+        }
+    }
+
+    /**
+     * Menu de Relatórios
+     * Mostra as opções e devolve o número digitado (-1 se for inválido)
+     */
+    private static int menuRelatorios(Scanner scanner) {
+        System.out.println("\n========== RELATÓRIOS ==========");
+        System.out.println("1 - Clientes e total de contatos");
+        System.out.println("2 - Sumarização");
+        System.out.println("0 - Voltar");
+        System.out.println("================================");
         System.out.print("Escolha uma opção: ");
 
         try {
@@ -1038,6 +1079,106 @@ public class SistemaDeCadastro {
         System.out.println("\nContato apagado com sucesso!");
 
         return novaMatriz;
+    }
+
+    // ========== FUNÇÕES DE RELATÓRIOS ==========
+
+    /**
+     * Conta quantos contatos um cliente tem
+     * Percorre a matriz de contatos comparando o código do cliente (coluna 1) com o código recebido
+     */
+    private static int contarContatosDoCliente(String[][] matrizContatos, String codigoCliente) {
+
+        // Converte o código do cliente para número, para comparar por número
+        int codigo = Integer.parseInt(codigoCliente.trim());
+        int total = 0;
+
+        // Uma volta para cada contato
+        for (int i = 0; i < matrizContatos.length; i++) {
+            if (Integer.parseInt(matrizContatos[i][1].trim()) == codigo) {
+                total++;
+            }
+        }
+
+        return total;
+    }
+
+    /**
+     * Relatório: clientes e total de contatos
+     * Lista cada cliente com a quantidade de contatos dele
+     * e mostra no final o total de clientes e o total de contatos
+     */
+    private static void relatorioClientesTotalContatos(String[][] matrizClientes, String[][] matrizContatos) {
+        System.out.println("\n========== CLIENTES E TOTAL DE CONTATOS ==========");
+        System.out.println("Código | Nome | Total de Contatos");
+        System.out.println("------------------------------------------------------");
+
+        // Se não há clientes, avisa (os totais continuam aparecendo no final)
+        if (matrizClientes.length == 0) {
+            System.out.println("Nenhum cliente cadastrado.");
+        }
+
+        // Uma volta para cada cliente: mostra código, nome e quantos contatos ele tem
+        for (int i = 0; i < matrizClientes.length; i++) {
+            int total = contarContatosDoCliente(matrizContatos, matrizClientes[i][0]);
+
+            System.out.println(matrizClientes[i][0] + " | "
+                    + matrizClientes[i][1] + " | "
+                    + total);
+        }
+
+        // Totais no final
+        System.out.println("------------------------------------------------------");
+        System.out.println("Total de clientes: " + matrizClientes.length);
+        System.out.println("Total de contatos: " + matrizContatos.length);
+    }
+
+    /**
+     * Relatório: sumarização de dados
+     * Mostra o total de clientes, o total de contatos, a média de contatos por cliente
+     * e os clientes sem contato. A média é calculada só com int (em centésimos).
+     */
+    private static void relatorioSumarizacao(String[][] matrizClientes, String[][] matrizContatos) {
+        int totalClientes = matrizClientes.length;
+        int totalContatos = matrizContatos.length;
+
+        // 1) Conta quantos clientes não têm nenhum contato
+        int semContato = 0;
+        for (int i = 0; i < matrizClientes.length; i++) {
+            if (contarContatosDoCliente(matrizContatos, matrizClientes[i][0]) == 0) {
+                semContato++;
+            }
+        }
+
+        System.out.println("\n========== SUMARIZAÇÃO ==========");
+        System.out.println("Total de clientes: " + totalClientes);
+        System.out.println("Total de contatos: " + totalContatos);
+
+        // 2) Média de contatos por cliente (sem dividir por zero quando não há clientes)
+        if (totalClientes == 0) {
+            System.out.println("Contatos por cliente (média): 0,00");
+        } else {
+            // Média em centésimos, arredondada (30 contatos / 20 clientes = 150 = 1,50)
+            int centesimos = (totalContatos * 100 + totalClientes / 2) / totalClientes;
+            int resto = centesimos % 100;
+
+            // Se o resto for menor que 10, precisa de um zero na frente (1,05 e não 1,5)
+            String zero = "";
+            if (resto < 10) {
+                zero = "0";
+            }
+
+            System.out.println("Contatos por cliente (média): " + (centesimos / 100) + "," + zero + resto);
+        }
+
+        // 3) Clientes sem contato: a quantidade e, embaixo, o nome de cada um
+        System.out.println("Clientes sem contato: " + semContato);
+
+        for (int i = 0; i < matrizClientes.length; i++) {
+            if (contarContatosDoCliente(matrizContatos, matrizClientes[i][0]) == 0) {
+                System.out.println("   " + matrizClientes[i][0] + " | " + matrizClientes[i][1]);
+            }
+        }
     }
 
     // ========== FUNÇÕES AUXILIARES ==========
