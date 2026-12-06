@@ -22,6 +22,9 @@ public class SistemaDeCadastro {
         String[][] matrizClientes = carregarClientesCSV(); // TEMPORÁRIO: só para teste
         String[][] matrizContatos = carregarContatosCSV(); // TEMPORÁRIO: só para teste
 
+        // TESTE TEMPORÁRIO da ordenação: embaralha a primeira e a última linha (apagar depois)
+        trocarLinhas(matrizClientes, 0, 19);
+
         System.out.println("================================================");
         System.out.println(" SISTEMA DE CADASTRO DE CLIENTES e CONTATOS ");
         System.out.println("========================================");
@@ -695,8 +698,29 @@ public class SistemaDeCadastro {
         return novaMatriz;
     }
 
+    /**
+     * Ordena os clientes por nome (ordem alfabética), sem diferenciar maiúsculas de minúsculas
+     * Método da bolha: compara cada cliente com o vizinho e troca as linhas se estiverem fora de ordem.
+     * Não devolve matriz: só troca linhas de lugar, o tamanho não muda.
+     */
     private static void ordenarClientesPorNome(String[][] matrizClientes) {
-        System.out.println("(ordenarClientesPorNome - em construção)");
+
+        // 1) Cada volta do for de fora faz uma passada completa pela matriz
+        for (int i = 0; i < matrizClientes.length - 1; i++) {
+
+            // 2) O for de dentro compara os vizinhos; o final já ordenado fica de fora (- i)
+            for (int j = 0; j < matrizClientes.length - 1 - i; j++) {
+
+                // 3) Se o nome de cima vem depois do nome de baixo, estão fora de ordem
+                if (compararNomeCharPorChar(matrizClientes[j][1], matrizClientes[j + 1][1]) > 0) {
+                    trocarLinhas(matrizClientes, j, j + 1);
+                }
+            }
+        }
+
+        // 4) Confirma e mostra o resultado
+        System.out.println("\nClientes ordenados por nome!");
+        listarClientesTabela(matrizClientes);
     }
 
     // ========== FUNÇÕES DE CONTATOS ==========
@@ -1056,13 +1080,50 @@ public class SistemaDeCadastro {
         return 0;
     }
 
+    /**
+     * Copia uma linha inteira de uma matriz para uma linha de outra matriz
+     * (ou da mesma matriz). Copia todas as colunas, uma por uma.
+     */
     private static void copiarLinha(String[][] origem, int linhaOrigem, String[][] destino, int linhaDestino) {
+
+        // Uma volta para cada coluna da linha de origem
+        for (int j = 0; j < origem[linhaOrigem].length; j++) {
+            destino[linhaDestino][j] = origem[linhaOrigem][j];
+        }
     }
 
+    /**
+     * Limpa uma linha da matriz
+     * Coloca texto vazio em todas as colunas da linha
+     */
     private static void limparLinha(String[][] matriz, int linha) {
+
+        // Uma volta para cada coluna da linha
+        for (int j = 0; j < matriz[linha].length; j++) {
+            matriz[linha][j] = "";
+        }
     }
 
+    /**
+     * Troca duas linhas de lugar na matriz
+     * Usa uma matriz temporária de 1 linha para guardar a primeira linha durante a troca
+     */
     private static void trocarLinhas(String[][] matriz, int linha1, int linha2) {
+
+        // 1) Cria a matriz temporária, com o mesmo número de colunas das linhas
+        String[][] temporaria = new String[1][matriz[linha1].length];
+
+        // 2) Guarda a linha 1 na temporária
+        copiarLinha(matriz, linha1, temporaria, 0);
+
+        // 3) Copia a linha 2 para o lugar da linha 1
+        copiarLinha(matriz, linha2, matriz, linha1);
+
+        // 4) Copia a linha guardada (a antiga linha 1) para o lugar da linha 2
+        copiarLinha(temporaria, 0, matriz, linha2);
+
+        // 5) Limpa a temporária
+        limparLinha(temporaria, 0);
     }
 
 }
